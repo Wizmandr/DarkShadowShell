@@ -116,7 +116,7 @@ PanelWindow {
             spacing: 10
             Text { text: "RECORDS TERMINAL"; color: bm.containsMouse ? Rec.white : Rec.gold; font.family: Rec.brand; font.pixelSize: 15; font.weight: Font.DemiBold; font.letterSpacing: 5.5; anchors.verticalCenter: parent.verticalCenter }
         }
-        MouseArea { id: bm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { Sfx.play("click"); Rec.run("\"$HOME/.local/bin/rice-dashboard\" open") } }
+        MouseArea { id: bm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { Sfx.play("click"); Rec.run("\"$HOME/.local/bin/rice-dashboard\" island today") } }
     }
 
     // right
@@ -183,7 +183,7 @@ PanelWindow {
             text: Math.round(rb.battPct * 100) + "%" + (rb.charging ? " ▲" : "")
             warn: !rb.charging && rb.battPct < 0.15
             level: rb.battPct
-            onClicked: Rec.run("\"$HOME/.local/bin/rice-dashboard\" open system")
+            onClicked: Rec.run("\"$HOME/.local/bin/rice-dashboard\" island system")
         }
         RecSeg {
             label: "ALERTS"
@@ -194,11 +194,11 @@ PanelWindow {
         RecSeg {
             text: Rec.day[rb.now.getDay()] + " " + Rec.two(rb.now.getDate()) + " " + Rec.mon[rb.now.getMonth()]
             visible: rb.width > 1600              // narrow screens: the clock stays, the date goes first
-            onClicked: Rec.run("\"$HOME/.local/bin/rice-dashboard\" open")
+            onClicked: Rec.run("\"$HOME/.local/bin/rice-dashboard\" island today")
         }
         RecSeg {
             text: Rec.two(rb.now.getHours()) + ":" + Rec.two(rb.now.getMinutes()) + ":" + Rec.two(rb.now.getSeconds())
-            onClicked: Rec.run("\"$HOME/.local/bin/rice-dashboard\" open")
+            onClicked: Rec.run("\"$HOME/.local/bin/rice-dashboard\" island today")
         }
         RecSeg {
             id: pwrSeg

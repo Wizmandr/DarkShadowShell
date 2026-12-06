@@ -4,6 +4,7 @@ import QtQuick
 //   shell (tonal, from your theme color), graphite, black, slate, white (light) and tinted.
 // alpha: how solid the surface is (Settings > Notifications > Transparency); Light mode / gaming make it solid.
 QtObject {
+    // Records Edition (Look.records): every screen that takes its colors from here gets Records Terminal's palette
     id: np
     property string theme: "shell"
     property real alpha: 0.9
@@ -14,14 +15,14 @@ QtObject {
     readonly property bool light: theme === "white"
     readonly property real a: Look.flat ? 1 : alpha
     // the key color (buttons that are on, sliders, the wave)
-    readonly property color primary: light ? Qt.hsla(hue, sat, 0.36, 1) : Qt.hsla(hue, sat, 0.78, 1)
-    readonly property color inkPrimary: light ? "#ffffff" : Qt.hsla(hue, Math.min(sat, 0.5), 0.13, 1)
-    readonly property color container: light ? Qt.hsla(hue, sat * 0.5, 0.86, 1) : Qt.hsla(hue, sat * (theme === "tinted" ? 0.55 : 0.35), 0.25, 1)
-    readonly property color inkContainer: light ? Qt.hsla(hue, sat, 0.2, 1) : Qt.hsla(hue, sat * 0.6, 0.88, 1)
+    readonly property color primary: Look.records ? Rec.gold : (light ? Qt.hsla(hue, sat, 0.36, 1) : Qt.hsla(hue, sat, 0.78, 1))
+    readonly property color inkPrimary: Look.records ? Rec.ink : (light ? "#ffffff" : Qt.hsla(hue, Math.min(sat, 0.5), 0.13, 1))
+    readonly property color container: Look.records ? Rec.navy2 : (light ? Qt.hsla(hue, sat * 0.5, 0.86, 1) : Qt.hsla(hue, sat * (theme === "tinted" ? 0.55 : 0.35), 0.25, 1))
+    readonly property color inkContainer: Look.records ? Rec.white : (light ? Qt.hsla(hue, sat, 0.2, 1) : Qt.hsla(hue, sat * 0.6, 0.88, 1))
     // the surface and the cards on it
     // V5.02 Minimal mode: the shell theme takes the bar's surface (menus, the control center and pop-ups were near
     // black next to a tinted bar); a theme you picked (graphite, black ...) stays as it is
-    readonly property color surface: theme === "shell" && Look.sq ? minSurface : baseSurface
+    readonly property color surface: Look.records ? Rec.navy : (theme === "shell" && Look.sq ? minSurface : baseSurface)
     readonly property color baseSurface: {
         switch (theme) {
         // V5.02: the themes are set further apart (they were all nearly the same black, so picking one seemed to
@@ -40,10 +41,10 @@ QtObject {
     // how solid the cards are (1: solid, as everywhere; the toolbox lets its own Transparency through them too)
     property real cardAlpha: 1
     readonly property color cardBase: light ? Qt.rgba(1, 1, 1, 1) : Qt.lighter(Qt.rgba(surface.r, surface.g, surface.b, 1), theme === "black" ? 2.6 : 1.75)
-    readonly property color card: Qt.rgba(cardBase.r, cardBase.g, cardBase.b, Look.flat ? 1 : cardAlpha)
-    readonly property color cardHi: light ? Qt.hsla(hue, sat * 0.3, 0.9, 1) : Qt.lighter(card, 1.3)
-    readonly property color fg: light ? "#16171a" : "#ECEDEE"
-    readonly property color dim: light ? "#5a5e66" : "#A9ADB2"
-    readonly property color track: light ? Qt.rgba(0, 0, 0, 0.12) : Qt.rgba(1, 1, 1, 0.12)
-    readonly property color line: light ? Qt.rgba(0, 0, 0, 0.08) : Qt.rgba(1, 1, 1, 0.06)
+    readonly property color card: Look.records ? Rec.bar2 : (Qt.rgba(cardBase.r, cardBase.g, cardBase.b, Look.flat ? 1 : cardAlpha))
+    readonly property color cardHi: Look.records ? Qt.lighter(Rec.bar2, 1.35) : (light ? Qt.hsla(hue, sat * 0.3, 0.9, 1) : Qt.lighter(card, 1.3))
+    readonly property color fg: Look.records ? Rec.white : (light ? "#16171a" : "#ECEDEE")
+    readonly property color dim: Look.records ? Rec.dim : (light ? "#5a5e66" : "#A9ADB2")
+    readonly property color track: Look.records ? Rec.meterGround : (light ? Qt.rgba(0, 0, 0, 0.12) : Qt.rgba(1, 1, 1, 0.12))
+    readonly property color line: Look.records ? Rec.cardLine : (light ? Qt.rgba(0, 0, 0, 0.08) : Qt.rgba(1, 1, 1, 0.06))
 }

@@ -782,6 +782,7 @@ ShellRoot {
     Bar { id: mainBar; nf: notifs }
     // Records Edition: its own top bar while Look.records is on (Bar.qml and VBar.qml step aside)
     LazyLoader { active: Look.records; RecordsBar { nf: notifs } }
+    LazyLoader { active: Look.records; RecordsDash { } }        // Records Edition: the dashboard (Today / System / About)
     // the bar on the left or right edge (Settings > DarkShadow bar > Position)
     // V4.96: the side bar only while the bar is on the left or right (and a moment after, for its way out)
     property bool vbAlive: false

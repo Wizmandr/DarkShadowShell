@@ -337,10 +337,11 @@ Scope {
             width: dock.vert ? dock.thick : (full ? parent.width : list.implicitWidth + 20)
             height: dock.vert ? (full ? parent.height : list.implicitHeight + 20) : dock.thick
             radius: Look.sq ? 0 : (full ? 0 : Math.min(dock.thick / 2, 26))
-            readonly property bool bare: dock.dc.background === false || dock.style === "pills"
+            // Records Edition: always a body, navy in Records Terminal's light window frame
+            readonly property bool bare: !Look.records && (dock.dc.background === false || dock.style === "pills")
             color: bare ? "transparent" : pal.surface
-            border.width: bare || full ? 0 : 1
-            border.color: pal.line
+            border.width: Look.records ? 2 : (bare || full ? 0 : 1)
+            border.color: Look.records ? Rec.line : pal.line
             Behavior on radius { NumberAnimation { duration: 240 } }
             // a right click on the dock: its menu (Edit dock, Add apps)
             MouseArea {
@@ -473,6 +474,14 @@ Scope {
                         z: k > 0.01 ? 2 : 1
                         readonly property bool running: modelData.running
                         readonly property bool act: modelData.act
+                        // Records Edition: every app on a framed square; gold for the one in front
+                        Rectangle {
+                            visible: Look.records
+                            anchors.fill: parent; anchors.margins: 2; anchors.bottomMargin: dock.edge === "bottom" ? 6 : 2
+                            color: app.act ? Rec.goldA(0.10) : (appM.containsMouse ? Rec.goldA(0.06) : Rec.bar2)
+                            border.width: app.act ? 2 : 1
+                            border.color: app.act || appM.containsMouse ? Rec.gold : Rec.segLine
+                        }
                         AppIcon {
                             id: ico
                             readonly property real s: dock.tile * (1 + app.k)
@@ -492,10 +501,11 @@ Scope {
                         Rectangle {
                             visible: app.running
                             radius: Look.sq ? 0 : (2)
-                            color: app.act ? pal.primary : pal.fg
-                            opacity: app.act ? 1 : 0.5
-                            width: dock.vert ? 4 : (app.act ? 14 : 5)
-                            height: dock.vert ? (app.act ? 14 : 5) : 4
+                            // Records Edition: a flat gold meter instead of a dot (full gold: the one in front)
+                            color: Look.records ? (app.act ? Rec.gold : Rec.goldDim) : (app.act ? pal.primary : pal.fg)
+                            opacity: app.act || Look.records ? 1 : 0.5
+                            width: dock.vert ? (Look.records ? 3 : 4) : (Look.records ? (app.act ? parent.width - 10 : 12) : (app.act ? 14 : 5))
+                            height: dock.vert ? (Look.records ? (app.act ? parent.height - 10 : 12) : (app.act ? 14 : 5)) : (Look.records ? 3 : 4)
                             x: dock.edge === "left" ? 0 : (dock.edge === "right" ? parent.width - width : (parent.width - width) / 2)
                             y: dock.vert ? (parent.height - height) / 2 : parent.height - height
                             Behavior on width { NumberAnimation { duration: 160 } }
