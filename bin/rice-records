@@ -2,45 +2,226 @@
 """rice-records: Records Edition (the shell in the style of Records Terminal).
 
 Square, framed screens in navy, slate and gold, condensed capitals, "LABEL // VALUE" segments and gold meters.
-The screens that have a Records version (the top bar first) show it instead of their own; turn it off and the
-normal DarkShadow look comes straight back. Your other settings are not touched.
+The screens that have a Records version show it instead of their own; turn it off and the normal DarkShadow look
+comes straight back. Your other settings are not touched.
+
+Your apps take the Records colors too while it is on:
+  kitty     ~/.config/kitty/rice-records.conf (open windows change at once)
+  GTK 3/4   ~/.config/gtk-3.0 and gtk-4.0/rice-records.css (apps opened after the switch)
+  Konsole   a "Records" color scheme and profile, made the default profile (new windows)
+Off: those files are emptied and Konsole's default profile goes back to what it was, so nothing of yours is lost.
 
   rice-records state          JSON: {on}
   rice-records on|off|toggle
+  rice-records apps           write the app colors again for the current state
 
 Undo: rice-records off.
 """
 import json
 import os
+import subprocess
 import sys
 
-CFG = os.path.expanduser("~/.config/rice/records.json")
+HOME = os.path.expanduser("~")
+CFG = HOME + "/.config/rice/records.json"
+KITTY = HOME + "/.config/kitty"
+GTK = [HOME + "/.config/gtk-3.0", HOME + "/.config/gtk-4.0"]
+KONSOLE = HOME + "/.local/share/konsole"
+KONSOLERC = HOME + "/.config/konsolerc"
+
+# Records Terminal's palette (public/app.css)
+NAVY, NAVY2, SLATE, SLATE2, BAR2 = "#1e2a44", "#26355a", "#4b5566", "#3e4756", "#262e3b"
+GOLD, GOLD_DIM, INK, WHITE, DIM, LINE, CARD_LINE, RED = "#f0b92a", "#a5801d", "#17233b", "#f3f5f8", "#8e9bb8", "#c9d0da", "#56658a", "#d9534f"
+# 16 terminal colors in the same spirit (navy ground, gold for yellow, soft slate blues)
+ANSI = ["#1a2238", "#d9534f", "#8fbf7f", "#f0b92a", "#6f9be0", "#b48ead", "#7fc6c6", "#c9d0da",
+        "#56658a", "#ef7a76", "#a9d49a", "#f6cf63", "#94b6ee", "#c8a6c4", "#9ad8d8", "#f3f5f8"]
 
 
 def load():
     try:
-        return {"on": json.load(open(CFG)).get("on") is True}
+        j = json.load(open(CFG))
     except Exception:
-        return {"on": False}
+        j = {}
+    j["on"] = j.get("on") is True
+    return j
 
 
 def save(c):
     os.makedirs(os.path.dirname(CFG), exist_ok=True)
+    out = {"on": bool(c["on"]), "v": 1}
+    if "konsole_prev" in c:
+        out["konsole_prev"] = c["konsole_prev"]
     tmp = CFG + ".tmp"
     with open(tmp, "w") as f:
-        json.dump({"on": bool(c["on"]), "v": 1}, f)
+        json.dump(out, f)
     os.replace(tmp, CFG)    # the shell watches this file and switches by itself
+
+
+def write(path, text):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = path + ".tmp"
+    with open(tmp, "w") as f:
+        f.write(text)
+    os.replace(tmp, path)
+
+
+def ensure_line(path, line, before=None):
+    """Add a line to a file once (before the first line containing `before`, else at the end)."""
+    try:
+        lines = open(path).read().split("\n")
+    except OSError:
+        return False
+    if line in lines:
+        return True
+    at = len(lines)
+    if before:
+        for i, l in enumerate(lines):
+            if before in l:
+                at = i
+                break
+    lines.insert(at, line)
+    write(path, "\n".join(lines))
+    return True
+
+
+# ---------------------------------------------------------------- kitty
+def kitty(on):
+    conf = KITTY + "/kitty.conf"
+    if not os.path.exists(conf):
+        return
+    # before DarkShadow's blur & transparency block (it must stay last)
+    ensure_line(conf, "globinclude rice-records.conf", before="# DarkShadow's Shell: blur & transparency switch")
+    text = "# Records Edition (rice-records): Records Terminal's colors. Empty while it is off.\n"
+    if on:
+        text += "\n".join([
+            "background " + NAVY, "foreground " + WHITE, "cursor " + GOLD, "cursor_text_color " + INK,
+            "selection_background " + GOLD, "selection_foreground " + INK, "url_color " + GOLD,
+            "active_border_color " + GOLD, "inactive_border_color " + CARD_LINE,
+            "active_tab_background " + GOLD, "active_tab_foreground " + INK,
+            "inactive_tab_background " + BAR2, "inactive_tab_foreground " + LINE, "tab_bar_background " + "#1c222c",
+        ] + ["color%d %s" % (i, c) for i, c in enumerate(ANSI)]) + "\n"
+    write(KITTY + "/rice-records.conf", text)
+    # open kitty windows read their config again
+    subprocess.run(["pkill", "-USR1", "-x", "kitty"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+# ---------------------------------------------------------------- GTK 3 and 4
+def gtk(on):
+    css = "/* Records Edition (rice-records): Records Terminal's colors. Empty while it is off. */\n"
+    if on:
+        pairs = {
+            # GTK 4 / libadwaita
+            "accent_color": GOLD, "accent_bg_color": GOLD, "accent_fg_color": INK,
+            "window_bg_color": NAVY, "window_fg_color": WHITE, "view_bg_color": "#1a2540", "view_fg_color": WHITE,
+            "headerbar_bg_color": SLATE2, "headerbar_fg_color": WHITE, "headerbar_border_color": LINE,
+            "headerbar_backdrop_color": NAVY, "card_bg_color": NAVY2, "card_fg_color": WHITE,
+            "popover_bg_color": NAVY2, "popover_fg_color": WHITE, "dialog_bg_color": NAVY, "dialog_fg_color": WHITE,
+            "sidebar_bg_color": BAR2, "sidebar_fg_color": WHITE, "sidebar_backdrop_color": BAR2,
+            "secondary_sidebar_bg_color": SLATE2, "thumbnail_bg_color": NAVY2, "thumbnail_fg_color": WHITE,
+            # GTK 3
+            "theme_bg_color": NAVY, "theme_fg_color": WHITE, "theme_base_color": "#1a2540", "theme_text_color": WHITE,
+            "theme_selected_bg_color": GOLD, "theme_selected_fg_color": INK, "insensitive_bg_color": NAVY,
+            "insensitive_fg_color": DIM, "borders": CARD_LINE, "unfocused_borders": CARD_LINE,
+            "theme_unfocused_bg_color": NAVY, "theme_unfocused_fg_color": LINE,
+            "theme_unfocused_selected_bg_color": GOLD_DIM, "theme_unfocused_selected_fg_color": INK,
+            "link_color": GOLD, "warning_color": GOLD, "error_color": RED, "success_color": "#8fbf7f",
+        }
+        css += "".join("@define-color %s %s;\n" % kv for kv in pairs.items())
+    for d in GTK:
+        if not os.path.isdir(d):
+            continue
+        write(d + "/rice-records.css", css)
+        ensure_line(d + "/gtk.css", "@import 'rice-records.css';")
+
+
+# ---------------------------------------------------------------- Konsole
+SCHEME = """[General]
+Description=Records
+Opacity=1
+
+[Background]
+Color={bg}
+[BackgroundIntense]
+Color={bg2}
+[Foreground]
+Color={fg}
+[ForegroundIntense]
+Color={fg}
+"""
+
+
+def rgb(h):
+    h = h.lstrip("#")
+    return ",".join(str(int(h[i:i + 2], 16)) for i in (0, 2, 4))
+
+
+def konsole(on, c):
+    if not os.path.exists(KONSOLERC) and not os.path.isdir(KONSOLE):
+        return
+    os.makedirs(KONSOLE, exist_ok=True)
+    scheme = SCHEME.format(bg=rgb(NAVY), bg2=rgb(NAVY2), fg=rgb(WHITE))
+    for i, col in enumerate(ANSI[:8]):
+        scheme += "[Color%d]\nColor=%s\n[Color%dIntense]\nColor=%s\n" % (i, rgb(col), i, rgb(ANSI[i + 8]))
+    write(KONSOLE + "/Records.colorscheme", scheme)
+    write(KONSOLE + "/Records.profile", "[Appearance]\nColorScheme=Records\n\n[General]\nName=Records\nParent=FALLBACK/\n")
+    # only the DefaultProfile line of [Desktop Entry] is touched; every other line stays exactly as it is
+    try:
+        lines = open(KONSOLERC).read().split("\n")
+    except OSError:
+        lines = []
+    sec = next((i for i, l in enumerate(lines) if l.strip() == "[Desktop Entry]"), -1)
+    if sec < 0:
+        lines = ["[Desktop Entry]", ""] + lines
+        sec = 0
+    end = next((i for i in range(sec + 1, len(lines)) if lines[i].startswith("[")), len(lines))
+    at = next((i for i in range(sec + 1, end) if lines[i].startswith("DefaultProfile=")), -1)
+    cur = lines[at].split("=", 1)[1] if at >= 0 else ""
+    if on:
+        if cur != "Records.profile":
+            c["konsole_prev"] = cur              # what to give back when Records goes off ("" = none)
+        if at >= 0:
+            lines[at] = "DefaultProfile=Records.profile"
+        else:
+            lines.insert(sec + 1, "DefaultProfile=Records.profile")
+    else:
+        prev = c.pop("konsole_prev", "")
+        if cur == "Records.profile":
+            if prev:
+                lines[at] = "DefaultProfile=" + prev
+            else:
+                del lines[at]
+                # the [Desktop Entry] we added (nothing else in it): take it away again
+                if sec + 1 < len(lines) and lines[sec + 1].strip() == "" and (sec + 2 >= len(lines) or lines[sec + 2].startswith("[") or lines[sec + 2].strip() != ""):
+                    if all(not l.strip() or l.startswith("[") for l in lines[sec + 1:sec + 2]):
+                        del lines[sec:sec + 2]
+    write(KONSOLERC, "\n".join(lines))
+
+
+def apps(on, c):
+    for fn in (kitty, gtk):
+        try:
+            fn(on)
+        except Exception as e:
+            print("rice-records: %s: %s" % (fn.__name__, e), file=sys.stderr)
+    try:
+        konsole(on, c)
+    except Exception as e:
+        print("rice-records: konsole: %s" % e, file=sys.stderr)
 
 
 def main(argv):
     cmd = argv[1] if len(argv) > 1 else "state"
     c = load()
     if cmd == "state":
-        print(json.dumps(c))
+        print(json.dumps({"on": c["on"]}))
     elif cmd in ("on", "off", "toggle"):
         c["on"] = (not c["on"]) if cmd == "toggle" else cmd == "on"
+        apps(c["on"], c)
         save(c)
         print("Records Edition " + ("on" if c["on"] else "off"))
+    elif cmd == "apps":
+        apps(c["on"], c)
+        save(c)
     else:
         print(__doc__.strip())
         return 0 if cmd in ("-h", "--help", "help") else 2

@@ -18,8 +18,19 @@ Singleton {
         watchChanges: true
         printErrors: false
         onFileChanged: reload()
-        onLoaded: { try { const j = JSON.parse(text()); t.sq = j.on === true; t.frame = j.frame || "double" } catch (e) { t.sq = false } }
-        onLoadFailed: t.sq = false
+        onLoaded: { try { const j = JSON.parse(text()); t.minOn = j.on === true; t.sq = t.minOn || t.records; t.frame = j.frame || "double" } catch (e) { t.sq = t.records } }
+        onLoadFailed: { t.minOn = false; t.sq = t.records }
+    }
+    // Records Edition (rice-records): the apps in Records Terminal's colors, square, in its condensed font
+    property bool records: false
+    property bool minOn: false
+    FileView {
+        path: Quickshell.env("HOME") + "/.config/rice/records.json"
+        watchChanges: true
+        printErrors: false
+        onFileChanged: reload()
+        onLoaded: { try { t.records = JSON.parse(text()).on === true } catch (e) { t.records = false } t.sq = t.minOn || t.records }
+        onLoadFailed: { t.records = false; t.sq = t.minOn }
     }
     readonly property string home: Quickshell.env("HOME")
 
@@ -50,15 +61,15 @@ Singleton {
     readonly property bool hasPal: role("primary", "") !== ""
     readonly property color key: hasPal ? role("primary", seed) : lift(seed, 0.62)
     // the cover's color (Player) wins over the wallpaper's
-    readonly property color primary: dyn !== "" ? lift(dyn, 0.6) : key
+    readonly property color primary: records ? "#f0b92a" : (dyn !== "" ? lift(dyn, 0.6) : key)
     readonly property bool dark: lum(surface) < 0.5
-    readonly property color inkPrimary: dyn !== "" ? mix(dyn, "#000000", 0.78) : role("on_primary", mix(primary, "#000000", 0.78))
-    readonly property color primaryContainer: dyn !== "" ? mix(primary, "#121316", 0.66) : role("primary_container", mix(primary, "#121316", 0.66))
-    readonly property color inkPrimaryC: dyn !== "" ? mix(primary, "#ffffff", 0.6) : role("on_primary_container", mix(primary, "#ffffff", 0.6))
-    readonly property color secondary: dyn !== "" ? mix(primary, "#c4c6cc", 0.45) : role("secondary", mix(primary, "#c4c6cc", 0.45))
-    readonly property color secondaryContainer: dyn !== "" ? mix(primary, "#1c1d21", 0.78) : role("secondary_container", mix(primary, "#1c1d21", 0.78))
-    readonly property color inkSecondaryC: mix(secondaryContainer, "#ffffff", 0.82)
-    readonly property color tertiary: dyn !== "" ? lift(mix(dyn, "#e8a87c", 0.5), 0.6) : role("tertiary", lift(mix(seed, "#e8a87c", 0.55), 0.6))
+    readonly property color inkPrimary: records ? "#17233b" : (dyn !== "" ? mix(dyn, "#000000", 0.78) : role("on_primary", mix(primary, "#000000", 0.78)))
+    readonly property color primaryContainer: records ? "#26355a" : (dyn !== "" ? mix(primary, "#121316", 0.66) : role("primary_container", mix(primary, "#121316", 0.66)))
+    readonly property color inkPrimaryC: records ? "#f3f5f8" : (dyn !== "" ? mix(primary, "#ffffff", 0.6) : role("on_primary_container", mix(primary, "#ffffff", 0.6)))
+    readonly property color secondary: records ? "#c9d0da" : (dyn !== "" ? mix(primary, "#c4c6cc", 0.45) : role("secondary", mix(primary, "#c4c6cc", 0.45)))
+    readonly property color secondaryContainer: records ? "#2c3a5e" : (dyn !== "" ? mix(primary, "#1c1d21", 0.78) : role("secondary_container", mix(primary, "#1c1d21", 0.78)))
+    readonly property color inkSecondaryC: records ? "#f3f5f8" : (mix(secondaryContainer, "#ffffff", 0.82))
+    readonly property color tertiary: records ? "#d9a520" : (dyn !== "" ? lift(mix(dyn, "#e8a87c", 0.5), 0.6) : role("tertiary", lift(mix(seed, "#e8a87c", 0.55), 0.6)))
     readonly property color tertiaryContainer: mix(tertiary, "#121316", 0.66)
     readonly property color inkTertiaryC: mix(tertiary, "#ffffff", 0.6)
     readonly property color error: role("error", "#ffb4ab")
@@ -66,16 +77,16 @@ Singleton {
     readonly property color inkErrorC: "#ffdad6"
 
     function tint(base, k) { return dyn !== "" ? mix(base, dyn, k) : base }
-    readonly property color surface: tint(role("surface", mix("#111214", seed, 0.04)), 0.05)
-    readonly property color surfaceLowest: mix(surface, "#000000", 0.35)
-    readonly property color surfaceLow: tint(role("surface_low", mix("#18191c", seed, 0.05)), 0.05)
-    readonly property color surfaceC: tint(role("surface_container", mix("#1d1e22", seed, 0.06)), 0.06)
-    readonly property color surfaceHigh: tint(role("surface_high", mix("#27292c", seed, 0.07)), 0.07)
-    readonly property color surfaceHighest: tint(role("surface_highest", mix("#323337", seed, 0.08)), 0.08)
-    readonly property color ink: role("on_surface", "#e3e2e6")
-    readonly property color inkVar: role("on_surface_variant", "#c4c6d0")
-    readonly property color outline: role("outline", "#8e9099")
-    readonly property color outlineVariant: role("outline_variant", "#44474e")
+    readonly property color surface: records ? "#1e2a44" : (tint(role("surface", mix("#111214", seed, 0.04)), 0.05))
+    readonly property color surfaceLowest: records ? "#141c30" : (mix(surface, "#000000", 0.35))
+    readonly property color surfaceLow: records ? "#1a2540" : (tint(role("surface_low", mix("#18191c", seed, 0.05)), 0.05))
+    readonly property color surfaceC: records ? "#22304f" : (tint(role("surface_container", mix("#1d1e22", seed, 0.06)), 0.06))
+    readonly property color surfaceHigh: records ? "#2a3a5e" : (tint(role("surface_high", mix("#27292c", seed, 0.07)), 0.07))
+    readonly property color surfaceHighest: records ? "#34456c" : (tint(role("surface_highest", mix("#323337", seed, 0.08)), 0.08))
+    readonly property color ink: records ? "#f3f5f8" : (role("on_surface", "#e3e2e6"))
+    readonly property color inkVar: records ? "#c6cede" : (role("on_surface_variant", "#c4c6d0"))
+    readonly property color outline: records ? "#7d889a" : (role("outline", "#8e9099"))
+    readonly property color outlineVariant: records ? "#56658a" : (role("outline_variant", "#44474e"))
     readonly property color scrim: Qt.rgba(0, 0, 0, 0.55)
     // little colors for kinds of files (folders take the key color)
     readonly property var kinds: ({ image: "#f2b8b5", video: "#ffb870", audio: "#d0bcff", doc: "#a8c7fa", code: "#9fe0b0",
@@ -86,7 +97,7 @@ Singleton {
     readonly property var fams: Qt.fontFamilies()
     function has(n) { return fams.indexOf(n) >= 0 }
     property string fontPick: ""
-    readonly property string font: fontPick !== "" && has(fontPick) ? fontPick : (has("Google Sans Flex") ? "Google Sans Flex" : (has("Rubik") ? "Rubik" : (has("Inter") ? "Inter" : "sans-serif")))
+    readonly property string font: records && has("DejaVu Sans Condensed") ? "DejaVu Sans Condensed" : (fontPick !== "" && has(fontPick) ? fontPick : (has("Google Sans Flex") ? "Google Sans Flex" : (has("Rubik") ? "Rubik" : (has("Inter") ? "Inter" : "sans-serif"))))
     readonly property bool symbols: has("Material Symbols Rounded")
     readonly property string mono: has("JetBrainsMono Nerd Font") ? "JetBrainsMono Nerd Font" : "monospace"
     FileView {
