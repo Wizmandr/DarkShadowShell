@@ -18,10 +18,15 @@ PanelWindow {
     readonly property real et: 1 - Math.pow(1 - t, 4)
     onOpenChanged: t = open ? 1 : 0
 
-    readonly property color fg: "#F6F5F4"
-    readonly property color dim: Qt.rgba(0.965, 0.961, 0.957, 0.6)
-    readonly property color line: Qt.rgba(1, 1, 1, 0.09)
-    readonly property color bg: Look.sq ? sqPal.minSurface : Qt.rgba(0.05, 0.05, 0.05, Look.flat ? 1 : 0.62)
+    // Records Edition: its font in spaced capitals and gold where the theme color was (Look.records)
+    readonly property string recFont: Look.records ? Rec.f : Fonts.main
+    readonly property int recCaps: Look.records ? Font.AllUppercase : Font.MixedCase
+    readonly property real recSpace: Look.records ? 1 : 0
+    readonly property color recAccent: Look.records ? Rec.gold : Look.accentHi
+    readonly property color fg: Look.records ? Rec.white : ("#F6F5F4")
+    readonly property color dim: Look.records ? Rec.dim : (Qt.rgba(0.965, 0.961, 0.957, 0.6))
+    readonly property color line: Look.records ? Rec.line : (Qt.rgba(1, 1, 1, 0.09))
+    readonly property color bg: Look.records ? Rec.navy : (Look.sq ? sqPal.minSurface : Qt.rgba(0.05, 0.05, 0.05, Look.flat ? 1 : 0.62))
     property var bc: ({})
     // V4.95: opened from the dock ("dock:SPACE" after the place): it opens above the dock, not by the bar
     property real dockSpace: -1
@@ -106,6 +111,9 @@ PanelWindow {
         Column {
             id: col
             x: 8; y: 8; width: parent.width - 16
+            // Records Edition: a title like a Records window's
+            Text { visible: Look.records; height: visible ? 30 : 0; leftPadding: 6; verticalAlignment: Text.AlignVCenter
+                   text: "SYSTEM // POWER"; color: Rec.gold; font.family: Rec.f; font.pixelSize: 12; font.letterSpacing: 2.4 }
             Repeater {
                 model: pw.items
                 delegate: Item {
@@ -132,7 +140,7 @@ PanelWindow {
                     }
                     MIcon { x: 14; anchors.verticalCenter: parent.verticalCenter; size: 19; name: modelData.icon; glyph: String.fromCodePoint(modelData.glyph)
                         color: (row.hot && row.danger) || row.red ? "#ff8a8a" : pw.fg }
-                    Text { x: 46; anchors.verticalCenter: parent.verticalCenter; font.family: Fonts.main; font.pixelSize: 14
+                    Text { x: 46; anchors.verticalCenter: parent.verticalCenter; font.family: pw.recFont; font.capitalization: pw.recCaps; font.letterSpacing: pw.recSpace; font.pixelSize: 14
                         text: row.hot ? Tr.t("Click again: ") + modelData.label.toLowerCase() : modelData.label
                         color: (row.hot && row.danger) || row.red ? "#ff8a8a" : pw.fg }
                     MouseArea { id: rm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: pw.run(modelData) }

@@ -123,6 +123,7 @@ PanelWindow {
     Trigger {
         name: "cc-open"; fresh: true
         onFired: function(o) {
+            if (Look.records) { cc.open = false; return }       // Records Edition: RecordsCC.qml answers instead
             const w = o.split(" ")[1] || "toggle"
             cc.open = w === "open" ? true : (w === "close" ? false : !cc.open)
         }

@@ -20,12 +20,17 @@ PanelWindow {
     readonly property real et: 1 - Math.pow(1 - t, 4)
     onOpenChanged: t = open ? 1 : 0
 
-    readonly property color fg: "#F6F5F4"
-    readonly property color dim: Qt.rgba(0.965, 0.961, 0.957, 0.6)
-    readonly property color line: Qt.rgba(1, 1, 1, 0.09)
+    // Records Edition: its font in spaced capitals and gold where the theme color was (Look.records)
+    readonly property string recFont: Look.records ? Rec.f : Fonts.main
+    readonly property int recCaps: Look.records ? Font.AllUppercase : Font.MixedCase
+    readonly property real recSpace: Look.records ? 1 : 0
+    readonly property color recAccent: Look.records ? Rec.gold : Look.accentHi
+    readonly property color fg: Look.records ? Rec.white : ("#F6F5F4")
+    readonly property color dim: Look.records ? Rec.dim : (Qt.rgba(0.965, 0.961, 0.957, 0.6))
+    readonly property color line: Look.records ? Rec.line : (Qt.rgba(1, 1, 1, 0.09))
     // your theme color: the filled part of the sliders, their knobs, the chosen output and microphone
-    readonly property color acc: Look.accentHi
-    readonly property color bg: Look.sq ? sqPal.minSurface : Qt.rgba(0.05, 0.05, 0.05, Look.flat ? 1 : 0.62)
+    readonly property color acc: vm.recAccent
+    readonly property color bg: Look.records ? Rec.navy : (Look.sq ? sqPal.minSurface : Qt.rgba(0.05, 0.05, 0.05, Look.flat ? 1 : 0.62))
     property var bc: ({})
     // V4.95: opened from the dock ("dock:SPACE" after the place): it opens above the dock, not by the bar
     property real dockSpace: -1
@@ -96,7 +101,7 @@ PanelWindow {
         readonly property bool muted: node && node.audio ? node.audio.muted : false
         width: parent ? parent.width : 300; height: text !== "" ? 58 : 40
         Text { visible: vr.text !== ""; x: 46; y: 2; width: parent.width - 100; elide: Text.ElideRight; text: vr.text
-            color: vm.dim; font.family: Fonts.main; font.pixelSize: 12 }
+            color: vm.dim; font.family: vm.recFont; font.capitalization: vm.recCaps; font.letterSpacing: vm.recSpace; font.pixelSize: 12 }
         Item {
             id: ib
             x: 6; width: 32; height: 32; y: parent.height - 36
@@ -111,13 +116,13 @@ PanelWindow {
         Item {
             id: track
             x: 46; width: parent.width - 46 - 54; height: 32; y: ib.y
-            Rectangle { anchors.verticalCenter: parent.verticalCenter; width: parent.width; height: 6; radius: Look.sq ? 0 : (3); color: Qt.rgba(vm.acc.r, vm.acc.g, vm.acc.b, 0.18) }
+            Rectangle { anchors.verticalCenter: parent.verticalCenter; width: parent.width; height: 6; radius: Look.sq ? 0 : (3); color: Qt.rgba(vm.recAccent.r, vm.recAccent.g, vm.recAccent.b, 0.18) }
             Rectangle { anchors.verticalCenter: parent.verticalCenter; width: Math.max(6, parent.width * vr.v); height: 6; radius: Look.sq ? 0 : (3)
-                color: vr.muted ? Qt.rgba(1, 1, 1, 0.3) : vm.acc
+                color: vr.muted ? Qt.rgba(1, 1, 1, 0.3) : vm.recAccent
                 Behavior on color { ColorAnimation { duration: 160 } }
                 Behavior on width { enabled: !sm.pressed; NumberAnimation { duration: 120 } } }
             Rectangle { x: parent.width * vr.v - width / 2; anchors.verticalCenter: parent.verticalCenter
-                width: sm.pressed || sm.containsMouse ? 16 : 12; height: width; radius: Look.sq ? 0 : (width / 2); color: vr.muted ? vm.fg : vm.acc
+                width: sm.pressed || sm.containsMouse ? 16 : 12; height: width; radius: Look.sq ? 0 : (width / 2); color: vr.muted ? vm.fg : vm.recAccent
                 Behavior on width { NumberAnimation { duration: 100 } } }
             MouseArea {
                 id: sm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
@@ -127,7 +132,7 @@ PanelWindow {
             }
         }
         Text { anchors.right: parent.right; anchors.rightMargin: 8; y: ib.y + (32 - height) / 2; text: Math.round(vr.v * 100) + "%"
-            color: vm.fg; font.family: Fonts.main; font.pixelSize: 13; width: 42; horizontalAlignment: Text.AlignRight }
+            color: vm.fg; font.family: vm.recFont; font.capitalization: vm.recCaps; font.letterSpacing: vm.recSpace; font.pixelSize: 13; width: 42; horizontalAlignment: Text.AlignRight }
     }
     // one device you can pick
     component DevRow: Item {
@@ -136,16 +141,16 @@ PanelWindow {
         property bool chosen: false
         signal picked()
         width: parent ? parent.width : 300; height: 36
-        Rectangle { anchors.fill: parent; radius: Look.sq ? 0 : (11); color: dr.chosen ? Qt.rgba(vm.acc.r, vm.acc.g, vm.acc.b, 0.16) : (dm.containsMouse ? Qt.rgba(1, 1, 1, 0.06) : "transparent")
+        Rectangle { anchors.fill: parent; radius: Look.sq ? 0 : (11); color: dr.chosen ? Qt.rgba(vm.recAccent.r, vm.recAccent.g, vm.recAccent.b, 0.16) : (dm.containsMouse ? Qt.rgba(1, 1, 1, 0.06) : "transparent")
             Behavior on color { ColorAnimation { duration: 120 } } }
         Rectangle { x: 14; anchors.verticalCenter: parent.verticalCenter; width: 14; height: 14; radius: Look.sq ? 0 : (7); color: "transparent"
-            border.width: 2; border.color: dr.chosen ? vm.acc : vm.dim
-            Rectangle { anchors.centerIn: parent; width: 6; height: 6; radius: Look.sq ? 0 : (3); color: vm.acc; visible: dr.chosen } }
+            border.width: 2; border.color: dr.chosen ? vm.recAccent : vm.dim
+            Rectangle { anchors.centerIn: parent; width: 6; height: 6; radius: Look.sq ? 0 : (3); color: vm.recAccent; visible: dr.chosen } }
         Text { x: 40; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 52; elide: Text.ElideRight
-            text: vm.label(dr.node); color: dr.chosen ? vm.fg : vm.dim; font.family: Fonts.main; font.pixelSize: 13 }
+            text: vm.label(dr.node); color: dr.chosen ? vm.fg : vm.dim; font.family: vm.recFont; font.capitalization: vm.recCaps; font.letterSpacing: vm.recSpace; font.pixelSize: 13 }
         MouseArea { id: dm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: dr.picked() }
     }
-    component Head: Text { color: vm.fg; font.family: Fonts.main; font.pixelSize: 12; font.weight: Font.DemiBold; topPadding: 8; leftPadding: 8; opacity: 0.85 }
+    component Head: Text { color: vm.fg; font.family: vm.recFont; font.capitalization: vm.recCaps; font.letterSpacing: vm.recSpace; font.pixelSize: 12; font.weight: Font.DemiBold; topPadding: 8; leftPadding: 8; opacity: 0.85 }
 
     Rectangle {
         id: card
@@ -183,13 +188,13 @@ PanelWindow {
 
                 Item {
                     width: parent.width; height: 34
-                    MIcon { x: 8; anchors.verticalCenter: parent.verticalCenter; name: "graphic_eq"; glyph: String.fromCodePoint(0xF1450); size: 20; color: vm.acc }
-                    Text { x: 40; anchors.verticalCenter: parent.verticalCenter; text: Tr.t("Sound"); color: vm.fg; font.family: Fonts.main; font.pixelSize: 15; font.weight: Font.DemiBold }
+                    MIcon { x: 8; anchors.verticalCenter: parent.verticalCenter; name: "graphic_eq"; glyph: String.fromCodePoint(0xF1450); size: 20; color: vm.recAccent }
+                    Text { x: 40; anchors.verticalCenter: parent.verticalCenter; text: Look.records ? "AUDIO // SOUND" : Tr.t("Sound"); color: Look.records ? Rec.gold : vm.fg; font.family: vm.recFont; font.capitalization: vm.recCaps; font.letterSpacing: vm.recSpace; font.pixelSize: 15; font.weight: Font.DemiBold }
                     Rectangle {   // open pavucontrol
                         anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
                         width: pv.implicitWidth + 22; height: 28; radius: Look.sq ? 0 : (9)
                         color: pvm.containsMouse ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(1, 1, 1, 0.07)
-                        Text { id: pv; anchors.centerIn: parent; text: Tr.t("More…"); color: vm.fg; font.family: Fonts.main; font.pixelSize: 12 }
+                        Text { id: pv; anchors.centerIn: parent; text: Tr.t("More…"); color: vm.fg; font.family: vm.recFont; font.capitalization: vm.recCaps; font.letterSpacing: vm.recSpace; font.pixelSize: 12 }
                         MouseArea { id: pvm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                             onClicked: { vm.hide(); Quickshell.execDetached(["bash", "-c", "pavucontrol || pwvucontrol"]) } }
                     }

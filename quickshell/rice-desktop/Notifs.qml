@@ -205,7 +205,7 @@ Scope {
             // the others slide softly to make room
             move: Transition { NumberAnimation { properties: "y"; duration: 460; easing.type: Easing.BezierSpline; easing.bezierCurve: Look.emph } }
             Repeater {
-                model: nfy.pops
+                model: Look.records ? [] : nfy.pops
                 delegate: NotifCard {
                     required property var modelData
                     readonly property int key: modelData.key
@@ -213,6 +213,20 @@ Scope {
                     n: modelData.n
                     nf: nfy
                     popup: true
+                    out: nfy.leaving.indexOf(key) >= 0
+                    onClosed: nfy.dismissPop(key)
+                    onTimedOut: nfy.unpop(key)
+                }
+            }
+            // Records Edition: the same pop-ups as Records Terminal record cards
+            Repeater {
+                model: Look.records ? nfy.pops : []
+                delegate: RecNotifCard {
+                    required property var modelData
+                    readonly property int key: modelData.key
+                    width: popCol.width
+                    n: modelData.n
+                    nf: nfy
                     out: nfy.leaving.indexOf(key) >= 0
                     onClosed: nfy.dismissPop(key)
                     onTimedOut: nfy.unpop(key)

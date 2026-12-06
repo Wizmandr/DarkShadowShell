@@ -21,11 +21,14 @@ Singleton {
     // V4.98 Minimal mode (Settings > Look & Feel; rice-minimal): square corners everywhere and plain frames.
     // sq: every corner square. frame: "double" (a color frame with a dark line outside), "single", "thin" (one quiet line)
     property bool sq: false
+    // Records Edition (Settings, or: rice-records on): the shell in the style of Records Terminal (Rec.qml). The screens
+    // that have a Records version (RecordsBar.qml ...) show it instead of their own; it also turns on the square corners
+    property bool records: false
     property string frame: "double"
     // the frames of panels, menus, the bar, the dock and widgets (Frame.qml): the dark outer line and the color one
     readonly property real frameOut: sq && frame === "double" ? 1 : 0
     readonly property real frameIn: sq ? (frame === "thin" ? 1 : 2) : 0
-    readonly property color frameColor: frame === "thin" ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(accentHi.r, accentHi.g, accentHi.b, 0.85)
+    readonly property color frameColor: records ? Rec.line : (frame === "thin" ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(accentHi.r, accentHi.g, accentHi.b, 0.85))   // Records: its light window frame
     // widget style (Settings > Widgets > Theme): shadow (DarkShadow's Shell), google, outline
     property string theme: "google"
     // text and cards turn light or dark with the wallpaper behind each widget (Settings > Widgets)

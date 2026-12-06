@@ -28,7 +28,9 @@ PanelWindow {
     readonly property bool mat: true
     NPal { id: lpal; theme: "shell"; alpha: Math.max(0.6, ln.alpha) }
     // the menus' colors (col() turns them into colors with their own see-through)
-    readonly property var th: ({ bg: lpal.surface, alt: lpal.card, fg: lpal.fg, dim: lpal.dim, sel: lpal.primary, selfg: lpal.inkPrimary, bd: lpal.line })
+    readonly property var th: Look.records   // Records Edition: the menus in Records Terminal's colors
+        ? ({ bg: Rec.navy, alt: Rec.bar2, fg: Rec.white, dim: Rec.dim, sel: Rec.gold, selfg: Rec.ink, bd: Rec.gold })
+        : ({ bg: lpal.surface, alt: lpal.card, fg: lpal.fg, dim: lpal.dim, sel: lpal.primary, selfg: lpal.inkPrimary, bd: lpal.line })
     function col(h, a) {            // "#rrggbb" or "#rrggbbaa" (like rofi) to a color; a color stays one
         if (typeof h === "object" && h !== null) return Qt.rgba(h.r, h.g, h.b, a !== undefined ? a : h.a)
         const s = String(h).replace("#", "")
@@ -207,7 +209,7 @@ PanelWindow {
     }
     readonly property int mcols: m3 ? m3.cols : 6
     // the grid before you type moves by rows with up and down
-    readonly property bool gridNow: lay !== "spotlight" && query.trim() === ""
+    readonly property bool gridNow: (lay !== "spotlight" && query.trim() === "") || Look.records   // Records: always a grid of cards
     function groupName(k) { return ({ calc: "Result", app: "Apps", file: "Files", web: "The web", emoji: "Emoji" })[k] || "" }
     function fileIcon(r) {
         const ext = (String(r.name).split(".").pop() || "").toLowerCase()
@@ -379,7 +381,10 @@ PanelWindow {
 
     MouseArea { anchors.fill: parent; onClicked: { if (ln.ctx || ln.qs) { ln.ctx = null; ln.qs = false } else ln.hide() } }
 
-    LauncherM3 { id: m3; ln: ln; pal: lpal }
+    LauncherM3 { id: m3a; ln: ln; pal: lpal; visible: !Look.records }
+    // Records Edition: the same launcher drawn as Records Terminal's search window
+    RecordsLauncher { id: m3r; ln: ln; pal: lpal; visible: Look.records }
+    readonly property var m3: Look.records ? m3r : m3a
 
     // smooth scrolling: the wheel and the keys move the view with an easing animation
     property bool noScroll: false

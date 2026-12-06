@@ -277,9 +277,19 @@ ShellRoot {
         onContent: function(t) {
             let j = {}
             try { j = JSON.parse(t) } catch (e) { j = {} }
-            Look.sq = j.on === true
+            root.minOn = j.on === true
+            Look.sq = root.minOn || Look.records
             Look.frame = j.frame === "single" || j.frame === "thin" ? j.frame : "double"
             root.minSolid = j.on === true && j.solid === true && (j.v || 1) >= 2
+        } }
+    // Records Edition (rice-records): the shell in Records Terminal's style; square corners come with it
+    property bool minOn: false
+    Trigger { path: root.home + "/.config/rice/records.json"; every: 3000
+        onContent: function(t) {
+            let j = {}
+            try { j = t.trim() !== "" ? JSON.parse(t) : {} } catch (e) { j = {} }
+            Look.records = j.on === true
+            Look.sq = root.minOn || Look.records
         } }
     Trigger { path: root.home + "/.config/rice/desktop.json"; every: 1500
         onContent: function(t) { root.applyCfg(t) } }
@@ -770,6 +780,8 @@ ShellRoot {
     LazyPanel { name: "clip-open"; ClipboardPanel { } }
     LazyPanel { name: "walls-open"; WallPicker { } }
     Bar { id: mainBar; nf: notifs }
+    // Records Edition: its own top bar while Look.records is on (Bar.qml and VBar.qml step aside)
+    LazyLoader { active: Look.records; RecordsBar { nf: notifs } }
     // the bar on the left or right edge (Settings > DarkShadow bar > Position)
     // V4.96: the side bar only while the bar is on the left or right (and a moment after, for its way out)
     property bool vbAlive: false
@@ -814,6 +826,7 @@ ShellRoot {
     Notifs { id: notifs; islandTakes: mainBar.islandNotifs && notifs.shellMode }
     // made only when opened, let go two minutes after it closed (less memory from the start)
     LazyPanel { name: "cc-open"; ControlCenter { nf: notifs } }
+    LazyPanel { name: "cc-open"; RecordsCC { nf: notifs } }         // Records Edition
 
     Dock { id: dockObj; dc: root.cfg.dock ? root.cfg.dock : ({}); ic: root.iconCfg; desk: root; editing: root.editing }
 

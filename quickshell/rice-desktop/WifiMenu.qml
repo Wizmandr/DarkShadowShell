@@ -19,12 +19,17 @@ PanelWindow {
     onOpenChanged: t = open ? 1 : 0
 
     // ---------- look ----------
-    readonly property color fg: "#F6F5F4"
-    readonly property color dim: Qt.rgba(0.965, 0.961, 0.957, 0.6)
-    readonly property color line: Qt.rgba(1, 1, 1, 0.09)
-    readonly property color hot: Qt.rgba(1, 1, 1, 0.07)
+    // Records Edition: its font in spaced capitals and gold where the theme color was (Look.records)
+    readonly property string recFont: Look.records ? Rec.f : Fonts.main
+    readonly property int recCaps: Look.records ? Font.AllUppercase : Font.MixedCase
+    readonly property real recSpace: Look.records ? 1 : 0
+    readonly property color recAccent: Look.records ? Rec.gold : Look.accentHi
+    readonly property color fg: Look.records ? Rec.white : ("#F6F5F4")
+    readonly property color dim: Look.records ? Rec.dim : (Qt.rgba(0.965, 0.961, 0.957, 0.6))
+    readonly property color line: Look.records ? Rec.line : (Qt.rgba(1, 1, 1, 0.09))
+    readonly property color hot: Look.records ? Rec.goldA(0.10) : (Qt.rgba(1, 1, 1, 0.07))
     readonly property real alpha: Look.flat ? 1 : 0.62
-    readonly property color bg: Look.sq ? sqPal.minSurface : Qt.rgba(0.05, 0.05, 0.05, alpha)
+    readonly property color bg: Look.records ? Rec.navy : (Look.sq ? sqPal.minSurface : Qt.rgba(0.05, 0.05, 0.05, alpha))
     property var bc: ({})
     // V4.95: opened from the dock ("dock:SPACE" after the place): it opens above the dock, not by the bar
     property real dockSpace: -1
@@ -214,7 +219,7 @@ PanelWindow {
             id: head
             x: 18; y: 14; width: parent.width - 36; height: 36
             MIcon { id: hi; name: wm.radio ? "wifi" : "wifi_off"; glyph: String.fromCodePoint(wm.radio ? 0xF05A9 : 0xF05AA); size: 22; color: wm.fg; anchors.verticalCenter: parent.verticalCenter }
-            Text { x: 34; anchors.verticalCenter: parent.verticalCenter; text: Tr.t("Wi-Fi"); color: wm.fg; font.family: Fonts.main; font.pixelSize: 15; font.weight: Font.DemiBold }
+            Text { x: 34; anchors.verticalCenter: parent.verticalCenter; text: Look.records ? "NETWORK // WI-FI" : Tr.t("Wi-Fi"); color: Look.records ? Rec.gold : wm.fg; font.family: wm.recFont; font.capitalization: wm.recCaps; font.letterSpacing: wm.recSpace; font.pixelSize: 15; font.weight: Font.DemiBold }
             Item {   // rescan
                 id: rs
                 anchors.right: sw.left; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter
@@ -227,7 +232,7 @@ PanelWindow {
                 id: sw
                 anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
                 width: 42; height: 24; radius: Look.sq ? 0 : (12)
-                color: wm.radio ? Look.accentHi : Qt.rgba(1, 1, 1, 0.14)
+                color: wm.radio ? wm.recAccent : Qt.rgba(1, 1, 1, 0.14)
                 Behavior on color { ColorAnimation { duration: 160 } }
                 Rectangle { y: 3; x: wm.radio ? 21 : 3; width: 18; height: 18; radius: Look.sq ? 0 : (9); color: wm.radio ? "#0d0d0d" : "#F6F5F4"
                     Behavior on x { NumberAnimation { duration: 160; easing.type: Easing.OutBack } } }
@@ -241,7 +246,7 @@ PanelWindow {
             visible: wm.nets.length === 0
             x: 18; y: head.height + 24; width: parent.width - 36; horizontalAlignment: Text.AlignHCenter
             text: wm.radio ? Tr.t("No networks found") : Tr.t("Wi-Fi is off")
-            color: wm.dim; font.family: Fonts.main; font.pixelSize: 13
+            color: wm.dim; font.family: wm.recFont; font.capitalization: wm.recCaps; font.letterSpacing: wm.recSpace; font.pixelSize: 13
         }
         Flickable {
             id: fl
@@ -288,14 +293,14 @@ PanelWindow {
                             Behavior on color { ColorAnimation { duration: 120 } }
                         }
                         MouseArea { id: rm; x: 0; y: 0; width: parent.width; height: wm.rowH; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: wm.pick(modelData) }
-                        MIcon { x: 14; y: (wm.rowH - height) / 2; size: 22; color: modelData.active ? Look.accentHi : wm.fg
+                        MIcon { x: 14; y: (wm.rowH - height) / 2; size: 22; color: modelData.active ? wm.recAccent : wm.fg
                             name: modelData.signal > 66 ? "wifi" : (modelData.signal > 33 ? "wifi_2_bar" : "wifi_1_bar")
                             glyph: String.fromCodePoint(modelData.signal > 75 ? 0xF0928 : (modelData.signal > 50 ? 0xF0925 : (modelData.signal > 25 ? 0xF0922 : 0xF091F))) }
                         Column {
                             x: 50; y: (wm.rowH - height) / 2; spacing: 2
                             width: parent.width - 50 - 90
-                            Text { width: parent.width; elide: Text.ElideRight; text: modelData.ssid; color: wm.fg; font.family: Fonts.main; font.pixelSize: 14; font.weight: modelData.active ? Font.DemiBold : Font.Normal }
-                            Text { visible: text !== ""; width: parent.width; elide: Text.ElideRight; color: modelData.active ? Look.accentHi : wm.dim; font.family: Fonts.main; font.pixelSize: 11
+                            Text { width: parent.width; elide: Text.ElideRight; text: modelData.ssid; color: wm.fg; font.family: wm.recFont; font.capitalization: wm.recCaps; font.letterSpacing: wm.recSpace; font.pixelSize: 14; font.weight: modelData.active ? Font.DemiBold : Font.Normal }
+                            Text { visible: text !== ""; width: parent.width; elide: Text.ElideRight; color: modelData.active ? wm.recAccent : wm.dim; font.family: wm.recFont; font.capitalization: wm.recCaps; font.letterSpacing: wm.recSpace; font.pixelSize: 11
                                 text: row.busy ? Tr.t("Connecting…") : (modelData.active ? Tr.t("Connected") : (modelData.known ? Tr.t("Saved") : "")) }
                         }
                         Row {
@@ -319,7 +324,7 @@ PanelWindow {
                                 id: pwField
                                 x: 14; width: parent.width - 80; anchors.verticalCenter: parent.verticalCenter
                                 echoMode: showPw.checked ? TextInput.Normal : TextInput.Password
-                                color: wm.fg; font.family: Fonts.main; font.pixelSize: 14; clip: true
+                                color: wm.fg; font.family: wm.recFont; font.pixelSize: 14; clip: true
                                 passwordCharacter: "•"
                                 text: wm.pw
                                 onTextChanged: if (text !== wm.pw) wm.pw = text
@@ -333,7 +338,7 @@ PanelWindow {
                                 MIcon { anchors.centerIn: parent; name: showPw.checked ? "visibility_off" : "visibility"; glyph: String.fromCodePoint(showPw.checked ? 0xF0209 : 0xF0208); size: 16; color: wm.dim }
                                 MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: showPw.checked = !showPw.checked } }
                             Rectangle { anchors.right: parent.right; anchors.rightMargin: 6; anchors.verticalCenter: parent.verticalCenter; width: 32; height: 28; radius: Look.sq ? 0 : (9)
-                                color: pwField.text.length >= 8 ? Look.accentHi : Qt.rgba(1, 1, 1, 0.1)
+                                color: pwField.text.length >= 8 ? wm.recAccent : Qt.rgba(1, 1, 1, 0.1)
                                 MIcon { anchors.centerIn: parent; name: "arrow_forward"; glyph: String.fromCodePoint(0xF0054); size: 16; color: pwField.text.length >= 8 ? "#0d0d0d" : wm.dim }
                                 MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: if (pwField.text.length >= 8) wm.connect(modelData, pwField.text) } }
                         }
@@ -346,7 +351,7 @@ PanelWindow {
         Text {
             visible: wm.msg !== ""
             x: 18; y: parent.height - 38; width: parent.width - 36; elide: Text.ElideRight
-            text: wm.msg; color: "#ff8a8a"; font.family: Fonts.main; font.pixelSize: 12
+            text: wm.msg; color: "#ff8a8a"; font.family: wm.recFont; font.capitalization: wm.recCaps; font.letterSpacing: wm.recSpace; font.pixelSize: 12
         }
     }
 }

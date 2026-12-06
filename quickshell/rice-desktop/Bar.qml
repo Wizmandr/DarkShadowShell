@@ -33,7 +33,7 @@ PanelWindow {
     property var bc: ({})
     // no bar.json yet (a fresh install or an update) = on. On the left or right edge VBar.qml is the bar instead
     readonly property bool vertical: bc.position === "left" || bc.position === "right"
-    readonly property bool on: bc.enabled !== false && !vertical
+    readonly property bool on: bc.enabled !== false && !vertical && !Look.records     // Records Edition: RecordsBar.qml instead
     // the bar on the left or right edge (VBar.qml): this window stays for the island's cards only (the clock on the
     // side bar opens the island's Today card here, at the top), without the bar itself
     readonly property bool ghostOnly: bc.enabled !== false && vertical

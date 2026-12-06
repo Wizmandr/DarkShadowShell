@@ -1,0 +1,51 @@
+#!/usr/bin/env python3
+"""rice-records: Records Edition (the shell in the style of Records Terminal).
+
+Square, framed screens in navy, slate and gold, condensed capitals, "LABEL // VALUE" segments and gold meters.
+The screens that have a Records version (the top bar first) show it instead of their own; turn it off and the
+normal DarkShadow look comes straight back. Your other settings are not touched.
+
+  rice-records state          JSON: {on}
+  rice-records on|off|toggle
+
+Undo: rice-records off.
+"""
+import json
+import os
+import sys
+
+CFG = os.path.expanduser("~/.config/rice/records.json")
+
+
+def load():
+    try:
+        return {"on": json.load(open(CFG)).get("on") is True}
+    except Exception:
+        return {"on": False}
+
+
+def save(c):
+    os.makedirs(os.path.dirname(CFG), exist_ok=True)
+    tmp = CFG + ".tmp"
+    with open(tmp, "w") as f:
+        json.dump({"on": bool(c["on"]), "v": 1}, f)
+    os.replace(tmp, CFG)    # the shell watches this file and switches by itself
+
+
+def main(argv):
+    cmd = argv[1] if len(argv) > 1 else "state"
+    c = load()
+    if cmd == "state":
+        print(json.dumps(c))
+    elif cmd in ("on", "off", "toggle"):
+        c["on"] = (not c["on"]) if cmd == "toggle" else cmd == "on"
+        save(c)
+        print("Records Edition " + ("on" if c["on"] else "off"))
+    else:
+        print(__doc__.strip())
+        return 0 if cmd in ("-h", "--help", "help") else 2
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
