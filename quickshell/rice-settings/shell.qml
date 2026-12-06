@@ -684,7 +684,8 @@ FloatingWindow {
         anchors.fill: parent
         // solid while blur and transparency are off (Settings > Services, or gaming mode); the stars stay
         // see-through enough that the blur behind it shows (Hyprland: its window blur; niri: a window rule)
-        color: win.flat ? M3.surface : M3.alpha(M3.surface, win.noBlur ? 0.96 : 0.8)
+        // Records Edition: Records Terminal's slate desk
+        color: M3.records ? "#4b5566" : (win.flat ? M3.surface : M3.alpha(M3.surface, win.noBlur ? 0.96 : 0.8))
         Behavior on color { ColorAnimation { duration: 300 } }
         focus: true
         Keys.onEscapePressed: win.closeNow()
@@ -696,11 +697,25 @@ FloatingWindow {
         StarField {
             anchors.fill: parent
             count: 20
-            readonly property bool on: win.stars
+            readonly property bool on: win.stars && !M3.records
             running: win.visible && on
             opacity: on ? (win.page === 0 ? 1 : 0.55) : 0
             visible: opacity > 0.01
             Behavior on opacity { NumberAnimation { duration: 400 } }
+        }
+
+        // Records Edition: the faint grid of Records Terminal's desk (instead of the stars)
+        Canvas {
+            anchors.fill: parent
+            visible: M3.records
+            onPaint: {
+                const c = getContext("2d"); c.clearRect(0, 0, width, height)
+                c.strokeStyle = "rgba(255,255,255,0.07)"; c.lineWidth = 1; c.beginPath()
+                for (let x = 0.5; x < width; x += 28) { c.moveTo(x, 0); c.lineTo(x, height) }
+                for (let y = 0.5; y < height; y += 28) { c.moveTo(0, y); c.lineTo(width, y) }
+                c.stroke()
+            }
+            onWidthChanged: requestPaint(); onHeightChanged: requestPaint()
         }
 
         // ================= navigation rail =================
@@ -722,9 +737,10 @@ FloatingWindow {
             width: parent.width - x - 14
             height: parent.height - y - 14
             radius: M3.sq ? 0 : (Math.round(30 * M3.shapeK))
-            color: win.flat ? M3.surfaceLow : M3.alpha(M3.surfaceLow, win.noBlur ? 0.97 : 0.82)
-            border.width: 1
-            border.color: M3.alpha(M3.outlineVariant, 0.55)
+            // Records Edition: a navy body in Records Terminal's light window frame
+            color: M3.records ? M3.surface : (win.flat ? M3.surfaceLow : M3.alpha(M3.surfaceLow, win.noBlur ? 0.97 : 0.82))
+            border.width: M3.records ? 2 : 1
+            border.color: M3.records ? "#c9d0da" : M3.alpha(M3.outlineVariant, 0.55)
         }
 
         // you: your picture (click: Home, right click: change it)

@@ -35,6 +35,6 @@ Rectangle {
         enabled: a.enabled
         cursorShape: Qt.PointingHandCursor
         acceptedButtons: Qt.LeftButton | Qt.RightButton
-        onClicked: mm => { Sfx.play("click"); a.clicked(mm) }
+        onClicked: mm => { try { Sfx.play("click") } catch (e) { } a.clicked(mm) }   // no Sfx in the lock screen
     }
 }

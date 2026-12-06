@@ -235,6 +235,7 @@ FocusScope {
     Item {
         id: content
         anchors.fill: parent
+        visible: !Look.records              // Records Edition: RecLockFace.qml shows instead
         opacity: 1 - lv.gone
         scale: 1 + 0.04 * lv.gone
 
@@ -554,8 +555,8 @@ FocusScope {
         }
     }
 
-    LockCards { anchors.fill: parent; visible: lv.cards; lv: lv; pal: lv.npal }
-    Loader { anchors.fill: parent; active: lv.glance; sourceComponent: Component { LockGlance { } }
+    LockCards { anchors.fill: parent; visible: lv.cards && !Look.records; lv: lv; pal: lv.npal }
+    Loader { anchors.fill: parent; active: lv.glance && !Look.records; sourceComponent: Component { LockGlance { } }
         onLoaded: { item.pal = lv.npal; item.lv = lv } }
 
     function wGlyph(w) {
@@ -621,4 +622,7 @@ FocusScope {
                 color: pw.red ? "#3b0a0a" : pal.inkPrimary; font.family: Fonts.main; font.pixelSize: 13; font.weight: Font.Medium } }
         MouseArea { id: pwm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: pw.hit() }
     }
+    // Records Edition: the lock screen as Records Terminal's AUTHENTICATION window (the keys stay with this view)
+    Loader { anchors.fill: parent; active: Look.records; sourceComponent: Component { RecLockFace { } }
+        onLoaded: item.lv = lv }
 }

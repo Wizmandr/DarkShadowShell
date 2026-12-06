@@ -12,13 +12,25 @@ Singleton {
     property bool sq: false
     property string frame: "double"
     property bool minSolid: false      // Minimal mode with Solid windows: no blur, no transparency
+    // Records Edition (rice-records): Settings in Records Terminal's colors, square, in its condensed font.
+    // The colors are written here (Settings is its own app and has no Rec.qml): navy surfaces, gold, slate lines
+    property bool records: false
+    property bool minOn: false
+    FileView {
+        path: Quickshell.env("HOME") + "/.config/rice/records.json"
+        watchChanges: true
+        printErrors: false
+        onFileChanged: reload()
+        onLoaded: { try { m.records = JSON.parse(text()).on === true } catch (e) { m.records = false } m.sq = m.minOn || m.records }
+        onLoadFailed: { m.records = false; m.sq = m.minOn }
+    }
     FileView {
         path: Quickshell.env("HOME") + "/.config/rice/minimal.json"
         watchChanges: true
         printErrors: false
         onFileChanged: reload()
-        onLoaded: { try { const j = JSON.parse(text()); m.sq = j.on === true; m.frame = j.frame || "double"; m.minSolid = j.on === true && j.solid === true && (j.v || 1) >= 2 } catch (e) { m.sq = false } }
-        onLoadFailed: m.sq = false
+        onLoaded: { try { const j = JSON.parse(text()); m.minOn = j.on === true; m.sq = m.minOn || m.records; m.frame = j.frame || "double"; m.minSolid = j.on === true && j.solid === true && (j.v || 1) >= 2 } catch (e) { m.sq = false } }
+        onLoadFailed: { m.minOn = false; m.sq = m.records }
     }
     // the accent of your theme (matugen writes it with every new wallpaper): read again whenever it changes, so
     // Settings takes the new colors while it is open (it kept the old ones, e.g. green on a black wallpaper)
@@ -40,35 +52,35 @@ Singleton {
     // the key color, light enough to read on the dark surfaces
     function lift(c, target) { let k = 0; while (k < 0.9 && lum(mix(c, "#ffffff", k)) < target) k += 0.05; return mix(c, "#ffffff", k) }
 
-    readonly property color primary: lift(seed, 0.62)
-    readonly property color inkPrimary: mix(seed, "#000000", 0.82)
-    readonly property color primaryContainer: mix(primary, "#151718", 0.68)
-    readonly property color inkPrimaryC: mix(primary, "#ffffff", 0.55)
-    readonly property color secondaryContainer: mix(primary, "#1b1d1e", 0.8)
-    readonly property color inkSecondaryC: mix(primary, "#ffffff", 0.7)
-    readonly property color tertiary: lift(mix(seed, "#e8a87c", 0.55), 0.6)
+    readonly property color primary: records ? "#f0b92a" : (lift(seed, 0.62))
+    readonly property color inkPrimary: records ? "#17233b" : (mix(seed, "#000000", 0.82))
+    readonly property color primaryContainer: records ? "#26355a" : (mix(primary, "#151718", 0.68))
+    readonly property color inkPrimaryC: records ? "#f3f5f8" : (mix(primary, "#ffffff", 0.55))
+    readonly property color secondaryContainer: records ? "#2c3a5e" : (mix(primary, "#1b1d1e", 0.8))
+    readonly property color inkSecondaryC: records ? "#f3f5f8" : (mix(primary, "#ffffff", 0.7))
+    readonly property color tertiary: records ? "#d9a520" : (lift(mix(seed, "#e8a87c", 0.55), 0.6))
 
     // surfaces: near black with a hint of the key color, each container a step lighter
-    readonly property color surface: mix("#111213", seed, 0.035)
-    readonly property color surfaceLow: mix("#17181a", seed, 0.04)
-    readonly property color surfaceC: mix("#1f2023", seed, 0.055)
-    readonly property color surfaceHigh: mix("#292a2e", seed, 0.065)
-    readonly property color surfaceHighest: mix("#333539", seed, 0.075)
-    readonly property color ink: "#E5E3E3"
-    readonly property color inkDim: "#B6B8BA"
-    readonly property color outline: "#8C8F92"
-    readonly property color outlineVariant: "#3B3E42"
+    readonly property color surface: records ? "#1e2a44" : (mix("#111213", seed, 0.035))
+    readonly property color surfaceLow: records ? "#1a2540" : (mix("#17181a", seed, 0.04))
+    readonly property color surfaceC: records ? "#22304f" : (mix("#1f2023", seed, 0.055))
+    readonly property color surfaceHigh: records ? "#2a3a5e" : (mix("#292a2e", seed, 0.065))
+    readonly property color surfaceHighest: records ? "#34456c" : (mix("#333539", seed, 0.075))
+    readonly property color ink: records ? "#f3f5f8" : ("#E5E3E3")
+    readonly property color inkDim: records ? "#c6cede" : ("#B6B8BA")
+    readonly property color outline: records ? "#7d889a" : ("#8C8F92")
+    readonly property color outlineVariant: records ? "#56658a" : ("#3B3E42")
     readonly property color error: "#FFB4AB"
     // more roles for Appearance > Colors
-    readonly property color secondary: mix(primary, "#c8c8c8", 0.45)
-    readonly property color tertiaryContainer: mix(tertiary, "#151718", 0.68)
-    readonly property color inkTertiaryC: mix(tertiary, "#ffffff", 0.6)
+    readonly property color secondary: records ? "#c9d0da" : (mix(primary, "#c8c8c8", 0.45))
+    readonly property color tertiaryContainer: records ? "#3b3420" : (mix(tertiary, "#151718", 0.68))
+    readonly property color inkTertiaryC: records ? "#f6dc94" : (mix(tertiary, "#ffffff", 0.6))
     readonly property color errorContainer: "#93000A"
     readonly property color inkErrorC: "#FFDAD6"
-    readonly property color surfaceLowest: mix("#0c0d0e", seed, 0.03)
-    readonly property color surfaceBright: mix("#38393c", seed, 0.08)
-    readonly property color inverseSurface: "#E3E2E2"
-    readonly property color inversePrimary: mix(seed, "#000000", 0.35)
+    readonly property color surfaceLowest: records ? "#141c30" : (mix("#0c0d0e", seed, 0.03))
+    readonly property color surfaceBright: records ? "#3a4a72" : (mix("#38393c", seed, 0.08))
+    readonly property color inverseSurface: records ? "#b8c3d2" : ("#E3E2E2")
+    readonly property color inversePrimary: records ? "#a5801d" : (mix(seed, "#000000", 0.35))
     // the little stage behind live previews
     readonly property color stageTop: mix(surfaceHigh, primary, 0.14)
     readonly property color stageBottom: surfaceLow

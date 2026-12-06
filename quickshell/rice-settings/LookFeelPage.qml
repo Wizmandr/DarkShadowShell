@@ -20,6 +20,14 @@ Item {
     }
     property string busy: ""                 // what is being changed (its card shows a spinner)
 
+    // Records Edition (rice-records): the shell in Records Terminal's style
+    property bool recOn: M3.records
+    Process { id: recSet; command: ["bash", "-c", "true"] }
+    function setRecords(on) {
+        page.recOn = on
+        recSet.command = ["bash", "-c", "\"$HOME/.local/bin/rice-records\" " + (on ? "on" : "off")]
+        recSet.running = true
+    }
     // V4.98 Minimal mode (rice-minimal)
     property var mn: ({ on: false, frame: "double", width: 3, solid: false, bar: true })
     function setMin(args) {
@@ -220,6 +228,16 @@ Item {
                     }
                 }
             }
+        }
+
+        // ---------- Records Edition ----------
+        SectionTitle { text: I18n.t("Records Edition"); sub: I18n.t("The whole shell in the style of Records Terminal: navy and slate, gold labels, square frames and condensed capitals.") }
+        ToggleRow {
+            label: I18n.t("Records Edition")
+            desc: I18n.t("The bar, control center, launcher, dashboard, notifications, menus, dock, lock screen and Settings. Off: the normal look comes straight back")
+            sym: "folder_special"; lit: page.recOn
+            checked: page.recOn
+            onToggled: function(v) { page.setRecords(v) }
         }
 
         // ---------- Minimal mode (V4.98) ----------

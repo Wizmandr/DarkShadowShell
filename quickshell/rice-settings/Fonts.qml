@@ -25,9 +25,11 @@ Singleton {
     property string rIcons: ""
     function pick(r) { return r === "" || (v < 2 && r === nerdDef) || !has(r) ? ui : r }
 
-    readonly property string main: pick(rMain)
+    // Records Edition: Records Terminal's condensed font (Bahnschrift on Windows; DejaVu Sans Condensed here)
+    readonly property string recF: has("DejaVu Sans Condensed") ? "DejaVu Sans Condensed" : pick(rMain)
+    readonly property string main: M3.records ? recF : pick(rMain)
     readonly property string numbers: pick(rNumbers)
-    readonly property string title: pick(rTitle)
+    readonly property string title: M3.records ? recF : pick(rTitle)
     readonly property string reading: pick(rReading)
     readonly property string mono: rMono !== "" && has(rMono) ? rMono : nerdDef
     readonly property string icons: rIcons !== "" && has(rIcons) ? rIcons : nerdDef

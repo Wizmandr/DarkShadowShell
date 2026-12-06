@@ -481,7 +481,9 @@ FALLBACK = HOME + "/.cache/rice/lock-fallback"
 SHARED = ["Look", "Fonts", "DashFont", "MIcon", "T", "Blob", "ShapeImage", "WavyLine", "WavyArc",
           "RoundImage", "NPal", "Trigger", "Shadow", "Tr",
           # V6.10 Vibe: the ring around the cover (LockBeat.qml)
-          "CavaFeed", "CavaUser", "LiquidWave", "LiquidRing"]
+          "CavaFeed", "CavaUser", "LiquidWave", "LiquidRing",
+          # Records Edition (rice-records): Look and NPal use Rec; RecLockFace.qml uses the rest
+          "Rec", "RecSeg", "RecWindow", "RecAct"]
 
 
 def sync_shared():

@@ -30,6 +30,17 @@ ShellRoot {
             lockShell.ready = true
         } }
     }
+    // Records Edition (rice-records): the lock screen in Records Terminal's style
+    Process {
+        running: true
+        command: ["bash", "-c", "cat \"$HOME/.config/rice/records.json\" 2>/dev/null"]
+        stdout: StdioCollector { onStreamFinished: {
+            let j = {}
+            try { j = text.trim() !== "" ? JSON.parse(text) : {} } catch (e) { j = {} }
+            Look.records = j.on === true
+            if (Look.records) Look.sq = true
+        } }
+    }
     // your shape and wavy progress (Settings > Appearance)
     Process {
         running: true
